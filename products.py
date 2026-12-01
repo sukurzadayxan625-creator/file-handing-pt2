@@ -3,7 +3,13 @@ from utilits import createId, validateId, validateName, validatePrice, validateQ
 
 
 def addProduct(name, price, quantity, products=None, filePath=None):
-    items = loadProducts(filePath) if products is None else products
+    if products is None:
+        if filePath is None:
+            items = loadProducts()
+        else:
+            items = loadProducts(filePath)
+    else:
+        items = products
 
     product = {
         "id": createId(items),
@@ -15,16 +21,23 @@ def addProduct(name, price, quantity, products=None, filePath=None):
     items.append(product)
 
     if products is None:
-        if filePath is not None:
-            saveProducts(items, filePath)
-        else:
+        if filePath is None:
             saveProducts(items)
+        else:
+            saveProducts(items, filePath)
 
     return product
 
 
 def removeProduct(productId, products=None, filePath=None):
-    items = loadProducts(filePath) if products is None else products
+    if products is None:
+        if filePath is None:
+            items = loadProducts()
+        else:
+            items = loadProducts(filePath)
+    else:
+        items = products
+
     targetId = validateId(productId)
 
     for index, product in enumerate(items):
@@ -32,49 +45,58 @@ def removeProduct(productId, products=None, filePath=None):
             del items[index]
 
             if products is None:
-                if filePath is not None:
-                    saveProducts(items, filePath)
-                else:
+                if filePath is None:
                     saveProducts(items)
+                else:
+                    saveProducts(items, filePath)
 
             return True
 
     return False
 
+
 def showAllProducts(products=None, filePath=None):
     if products is not None:
         return list(products)
 
-    if filePath is not None:
-        return loadProducts(filePath)
+    if filePath is None:
+        return loadProducts()
 
-    return loadProducts()
+    return loadProducts(filePath)
 
 
 def showProduct(productId, products=None, filePath=None):
     items = showAllProducts(products, filePath)
     targetId = validateId(productId)
 
-    return next(
-        (product for product in items if int(product["id"]) == targetId),
-        None
-    )
+    for product in items:
+        if int(product["id"]) == targetId:
+            return product
+
+    return None
 
 
 def filterByPrice(minPrice=0, maxPrice=None, products=None, filePath=None):
     low = validatePrice(minPrice)
-    high = None if maxPrice in (None, "") else validatePrice(maxPrice)
+
+    if maxPrice is None or maxPrice == "":
+        high = None
+    else:
+        high = validatePrice(maxPrice)
 
     if high is not None and high < low:
         raise ValueError("Yuxari qiymet asagi qiymetden az ola bilmez.")
 
     items = showAllProducts(products, filePath)
 
-    return [
-        product for product in items
-        if product["price"] >= low
-        and (high is None or product["price"] <= high)
-    ]
+    filteredProducts = []
+
+    for product in items:
+        if product["price"] >= low:
+            if high is None or product["price"] <= high:
+                filteredProducts.append(product)
+
+    return filteredProducts
 
 
 add_product = addProduct
