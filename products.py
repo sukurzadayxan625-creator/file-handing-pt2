@@ -21,3 +21,22 @@ def addProduct(name, price, quantity, products=None, filePath=None):
             saveProducts(items)
 
     return product
+
+
+def removeProduct(productId, products=None, filePath=None):
+    items = loadProducts(filePath) if products is None else products
+    targetId = validateId(productId)
+
+    for index, product in enumerate(items):
+        if int(product["id"]) == targetId:
+            del items[index]
+
+            if products is None:
+                if filePath is not None:
+                    saveProducts(items, filePath)
+                else:
+                    saveProducts(items)
+
+            return True
+
+    return False
