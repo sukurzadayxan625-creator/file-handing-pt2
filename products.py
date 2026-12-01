@@ -40,3 +40,12 @@ def removeProduct(productId, products=None, filePath=None):
             return True
 
     return False
+
+def showAllProducts(products=None, filePath=None):
+    if products is not None:
+        return list(products)
+
+    if filePath is not None:
+        return loadProducts(filePath)
+
+    return loadProducts()
